@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ee">
+  <title>HiveSense — Smart hive monitoring</title>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script defer src="vendor/chart.umd.min.js"></script>
+  <script defer src="app.js?v=5"></script>
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 9v8"/><circle cx="11" cy="18" r="1"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M3 16h7a3 3 0 1 1-3 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4m0 3h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="HiveSense overview">
+        <span class="brand-mark">H</span>
+        <span>HiveSense<small>HIVE MONITORING</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><svg><use href="#i-grid"/></svg> Overview</a>
+        <a class="nav-link" href="#treatment"><svg><use href="#i-temp"/></svg> Treatment monitoring</a>
+        <a class="nav-link" href="#history"><svg><use href="#i-wind"/></svg> Sensor history</a>
+        <a class="nav-link" href="#controls"><svg><use href="#i-sliders"/></svg> Simulation controls</a>
+        <a class="nav-link" href="#hardware"><svg><use href="#i-chip"/></svg> Hardware connection</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><strong>About this demo</strong><p>All sensor readings are simulated. No hardware connection is required.</p></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs">HiveSense <span>/</span> <strong id="page-breadcrumb">Overview</strong></div>
+        <div class="topbar-right"><button class="button secondary quick-toggle" id="quick-toggle" type="button">Pause simulation</button><span class="simulation-pill"><span></span> Simulated data</span></div>
+      </header>
+
+      <div class="page-content">
+        <div class="page-heading">
+          <div><h1 id="page-title">Hive overview</h1><p id="page-description">Monitor simulated conditions during formic acid treatment.</p></div>
+          <div class="heading-meta"><span class="live-dot"></span><span id="simulation-state">Simulation running</span><span class="meta-separator">|</span><span>Hive 01</span></div>
+        </div>
+
+        <section class="treatment-section" id="treatment" data-page aria-labelledby="treatment-heading">
+          <div class="section-heading"><div><h2 id="treatment-heading">Current conditions and outlook</h2><p>Outdoor temperature and airflow during a simulated formic acid treatment.</p></div><span class="offline-badge">SIMULATED DATA</span></div>
+          <div class="card treatment-card">
+            <div class="treatment-readings">
+              <div><span class="section-kicker">OUTDOOR TEMPERATURE</span><div class="treatment-value"><span id="outdoor-value">75.0</span> <small>°F</small></div><span class="treatment-badge normal" id="outdoor-status">Suitable</span></div>
+              <div><span class="section-kicker">SIMULATED AIRFLOW</span><div class="treatment-value"><span id="treatment-wind-value">2.4</span> <small>m/s</small></div><span class="treatment-badge normal" id="treatment-wind-status">Within demonstration range</span></div>
+              <div class="treatment-explanation" aria-live="polite"><strong id="outdoor-title">Within the demonstration range</strong><p id="outdoor-message">The outdoor temperature is within the reference range provided for this demonstration.</p><p id="treatment-wind-message">Airflow is within the adjustable demonstration range.</p></div>
+            </div>
+            <div class="temperature-guide">
+              <strong>Outdoor temperature guide <span>· demonstration reference</span></strong>
+              <div class="guide-grid">
+                <div><b>Below 50°F</b><span>Warning: may be too cold for effective vaporization.</span></div>
+                <div><b>50 to below 86°F</b><span>Suitable according to the reference supplied for this demo.</span></div>
+                <div><b>86 to below 92°F</b><span>Caution: approaching the upper limit.</span></div>
+                <div><b>92°F and above</b><span>Critical: risk of excessive vaporization may increase.</span></div>
+              </div>
+            </div>
+            <div class="forecast-heading"><div><h3>Simulated five-day outlook</h3><p>Illustrative values based on the simulated outdoor temperature, not a weather forecast or a treatment schedule.</p></div></div>
+            <div class="forecast-grid" id="forecast-days" aria-label="Simulated five-day temperature outlook"></div>
+            <p class="forecast-alert" id="forecast-alert" aria-live="polite"></p>
+            <p class="treatment-note"><strong>Ventilation:</strong> Surrounding wind and hive openings may affect hive conditions, but external wind speed does not directly measure internal ventilation.</p>
+            <p class="safety-notice"><strong>Treatment safety:</strong> This is a monitoring demonstration, not a substitute for the treatment product's instructions or beekeeper safety procedures. Follow the specific product label and applicable safety guidance; the demo ranges are not product-specific.</p>
+          </div>
+        </section>
+
+        <section class="overview-grid" id="overview" data-page aria-label="Hive overview">
+          <article class="card hive-card">
+            <div class="card-top"><div><div class="section-kicker">MONITORED HIVE</div><h2>Hive 01</h2><p>Internal temperature is modeled from outdoor temperature and airflow.</p></div></div>
+            <div class="hive-art" aria-label="Illustration of a beehive surrounded by bees and plants">
+              <svg viewBox="0 0 560 280" role="img" aria-hidden="true">
+                <circle cx="288" cy="144" r="110" fill="#e7edda"/>
+                <circle cx="288" cy="144" r="84" fill="#edf1e4"/>
+                <path d="M66 248c93-23 337-27 430 0" fill="none" stroke="#c9d6bb" stroke-width="2"/>
+                <path d="M130 247c-1-40-8-62-23-80m20 63c-17-1-28-10-33-23 17-1 27 7 33 23Zm-8-30c3-15 12-24 25-27 1 14-8 24-25 27Zm-6 46c1-21-9-33-22-38-3 16 6 30 22 38Z" fill="#a5bb96"/>
+                <path d="M440 247c4-42 14-70 31-87m-24 63c17-2 28-12 30-25-16 0-26 8-30 25Zm12-30c-3-14-10-22-23-26-1 13 7 23 23 26Zm-5 48c4-19 15-29 29-31 0 15-10 26-29 31Z" fill="#a5bb96"/>
+                <path d="M195 225h185l-7 11H202z" fill="#526f49"/><rect x="211" y="215" width="154" height="12" rx="3" fill="#587a4f"/>
+                <path d="M218 117h140v99H218z" fill="#d5a44d"/><path d="M218 117h140v30H218z" fill="#e6b759"/><path d="M218 151h140v30H218z" fill="#e1ae50"/><path d="M218 185h140v30H218z" fill="#dba84a"/>
+                <path d="M218 148h140m-140 34h140" stroke="#b98436" stroke-width="3"/><path d="M225 125h126m-126 34h126m-126 34h126" stroke="#efc775" stroke-width="2" opacity=".8"/>
+                <path d="M200 119 288 66l89 53Z" fill="#375b3c"/><path d="m207 113 81-48 83 48" fill="none" stroke="#244a30" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M275 216v-13a13 13 0 0 1 26 0v13" fill="#395a38"/><path d="M267 216h42" stroke="#f0c675" stroke-width="3"/>
+                <path d="M172 89c13-17 27-16 39-9m152 17c13-14 29-12 39 1M150 140c-17-3-26 5-28 15" fill="none" stroke="#8fa986" stroke-width="1.5" stroke-dasharray="4 5"/>
+                <g transform="translate(165 92) rotate(-17)"><ellipse cx="0" cy="-7" rx="6" ry="8" fill="#fff" opacity=".8"/><ellipse cx="9" cy="-6" rx="6" ry="8" fill="#fff" opacity=".8"/><ellipse cx="5" cy="2" rx="12" ry="7" fill="#e5b748"/><path d="M2-4v12m7-12v12" stroke="#3b5136" stroke-width="3"/><circle cx="16" cy="2" r="3" fill="#3b5136"/></g>
+                <g transform="translate(405 110) rotate(15) scale(.8)"><ellipse cx="0" cy="-7" rx="6" ry="8" fill="#fff" opacity=".8"/><ellipse cx="9" cy="-6" rx="6" ry="8" fill="#fff" opacity=".8"/><ellipse cx="5" cy="2" rx="12" ry="7" fill="#e5b748"/><path d="M2-4v12m7-12v12" stroke="#3b5136" stroke-width="3"/><circle cx="16" cy="2" r="3" fill="#3b5136"/></g>
+                <g fill="#e5b748"><circle cx="162" cy="226" r="3"/><circle cx="401" cy="231" r="3"/><circle cx="419" cy="216" r="2"/></g>
+                <g fill="#fff"><circle cx="157" cy="221" r="3"/><circle cx="167" cy="221" r="3"/><circle cx="396" cy="226" r="3"/><circle cx="406" cy="226" r="3"/></g>
+              </svg>
+            </div>
+            <div class="hive-card-footer"><div><span><strong>Data source</strong><small>Simulated sensors</small></span></div><span class="hive-badge">BME280 + ANEMOMETER</span></div>
+          </article>
+
+          <div class="metrics-column">
+            <article class="card metric-card">
+              <div class="metric-heading"><span class="metric-icon temp-icon"><svg><use href="#i-temp"/></svg></span><span class="metric-tag">BME280 SENSOR</span></div>
+              <div class="metric-label">Internal temperature</div><div class="metric-value"><span id="temperature-value">95.0</span><span>°F</span></div>
+              <div class="metric-bottom"><span id="temperature-status" class="status-text"><svg><use href="#i-check"/></svg> Within range</span><span>SIMULATED DATA</span></div>
+            </article>
+            <article class="card metric-card">
+              <div class="metric-heading"><span class="metric-icon wind-icon"><svg><use href="#i-wind"/></svg></span><span class="metric-tag">ANEMOMETER</span></div>
+              <div class="metric-label">Airflow speed</div><div class="metric-value"><span id="wind-value">2.4</span><span>m/s</span></div>
+              <div class="metric-bottom"><span id="wind-status" class="status-text"><svg><use href="#i-check"/></svg> Within range</span><span>SIMULATED DATA</span></div>
+            </article>
+          </div>
+
+          <article class="card status-card" id="status-card">
+            <div class="status-card-head"><span class="section-kicker">HIVE SENSOR STATUS</span><span class="status-symbol" id="status-symbol"><svg><use href="#i-check"/></svg></span></div>
+            <div class="status-content"><div class="status-label" id="overall-status">Normal</div><h2 id="status-title">Conditions in range</h2><p id="status-message" aria-live="polite">Temperature and airflow are within your selected ranges.</p></div>
+            <div class="status-card-foot"><span>CONDITION SUMMARY</span><span id="status-short">WITHIN RANGE <svg><use href="#i-arrow"/></svg></span></div>
+          </article>
+        </section>
+
+        <section id="history" data-page aria-labelledby="history-heading">
+        <div class="section-heading chart-heading"><div><h2 id="history-heading">Recent readings</h2><p>Simulated readings sampled every two seconds.</p></div><span class="chart-live"><span></span><span id="chart-state">LIVE SIMULATION</span></span></div>
+        <section class="charts-grid" aria-label="Sensor history">
+          <article class="card chart-card"><div class="chart-card-head"><div><span class="section-kicker">BME280</span><h3>Internal temperature</h3></div><span class="chart-icon temp-icon"><svg><use href="#i-temp"/></svg></span></div><div class="chart-summary"><strong id="chart-temp-value">95.0</strong><span>°F</span><span class="chart-summary-note">Current reading</span></div><div class="chart-wrap"><canvas id="temperature-chart" aria-label="Simulated internal temperature history graph" role="img"></canvas></div><div class="chart-foot"><span><i class="legend-dot temp-dot"></i> Internal temperature</span><span>RECENT READINGS</span></div></article>
+          <article class="card chart-card"><div class="chart-card-head"><div><span class="section-kicker">ANEMOMETER</span><h3>Airflow</h3></div><span class="chart-icon wind-icon"><svg><use href="#i-wind"/></svg></span></div><div class="chart-summary"><strong id="chart-wind-value">2.4</strong><span>m/s</span><span class="chart-summary-note">Current reading</span></div><div class="chart-wrap"><canvas id="wind-chart" aria-label="Simulated airflow history graph" role="img"></canvas></div><div class="chart-foot"><span><i class="legend-dot wind-dot"></i> Airflow</span><span>RECENT READINGS</span></div></article>
+        </section>
+        </section>
+
+        <section class="lower-section" id="controls" data-page>
+          <div class="section-heading"><div><h2>Adjust the simulation</h2><p>Change the readings and set the limits used for alerts.</p></div></div>
+          <div class="controls-grid">
+            <article class="card controls-card">
+              <div class="panel-heading"><div><span class="section-kicker">SENSOR SIMULATION</span><h3>Adjust your readings</h3><p>Set targets; readings change while the simulation runs.</p></div><span class="panel-icon"><svg><use href="#i-sliders"/></svg></span></div>
+              <div class="control-block"><div class="control-label"><label for="outdoor-input">Outdoor temperature</label><output id="outdoor-target">75.0 °F</output></div><input id="outdoor-input" type="range" min="30" max="110" step="0.1" value="75"><div class="range-ends"><span>30 °F</span><span>110 °F</span></div></div>
+              <div class="control-block"><div class="control-label"><label for="temperature-input">Internal temperature setpoint</label><output id="temperature-target">95.0 °F</output></div><input id="temperature-input" type="range" min="70" max="110" step="0.1" value="95"><div class="range-ends"><span>70 °F</span><span>110 °F</span></div></div>
+              <div class="control-block"><div class="control-label"><label for="wind-input">Airflow speed</label><output id="wind-target">2.4 m/s</output></div><input id="wind-input" type="range" min="0" max="45" step="0.1" value="2.4"><div class="range-ends"><span>0 m/s</span><span id="wind-max-label">45 m/s</span></div><p class="conversion-note">Simulated output: <strong id="voltage-value">0.27 V</strong> <span>·</span> speed = voltage × <strong id="conversion-display">9</strong></p></div>
+              <div class="button-row"><button class="button primary" id="toggle-simulation"><svg><use href="#i-pause"/></svg><span>Pause simulation</span></button><button class="button secondary" id="reset-simulation"><svg><use href="#i-reset"/></svg> Reset</button><button class="button alert-button" id="trigger-warning" aria-pressed="false"><svg><use href="#i-alert"/></svg><span>Trigger warning</span></button></div>
+            </article>
+            <article class="card controls-card threshold-card">
+              <div class="panel-heading"><div><span class="section-kicker">ALERT SETTINGS</span><h3>Condition thresholds</h3><p>Set the ranges used to evaluate each reading.</p></div><span class="panel-icon"><svg><use href="#i-sliders"/></svg></span></div>
+              <form id="threshold-form">
+                <div class="threshold-row"><div><strong>Internal temperature</strong><small>Degrees Fahrenheit</small></div><label>MIN <input id="temp-min" aria-label="Minimum temperature" type="number" step="0.1" value="90" required></label><span>—</span><label>MAX <input id="temp-max" aria-label="Maximum temperature" type="number" step="0.1" value="100" required></label></div>
+                <div class="threshold-row"><div><strong>Airflow</strong><small>Meters per second</small></div><label>MIN <input id="wind-min" aria-label="Minimum airflow" type="number" min="0" step="0.1" value="0" required></label><span>—</span><label>MAX <input id="wind-max" aria-label="Maximum airflow" type="number" min="0" step="0.1" value="5" required></label></div>
+                <div class="conversion-setting"><label for="conversion-factor">Anemometer conversion <small>m/s per volt (0–5 V input)</small></label><input id="conversion-factor" type="number" min="0.1" max="100" step="0.1" value="9" required></div>
+                <p id="threshold-error" class="form-error" role="alert"></p>
+                <div class="threshold-footer"><span><i></i> Warnings appear near a range limit.</span><button class="button secondary" type="submit">Apply settings</button></div>
+              </form>
+              <div class="model-readings">
+                <strong>Live internal temperature model</strong>
+                <p>The internal reading changes over time based on its previous value, the setpoint, outdoor temperature, and airflow.</p>
+                <div class="model-values"><div><span>Outdoor</span><strong id="model-outdoor">75.0 °F</strong></div><div><span>Airflow</span><strong id="model-wind">2.4 m/s</strong></div><div><span>Internal (calculated)</span><strong id="model-internal">95.0 °F</strong></div></div>
+                <p>Illustrative simulation only; external wind is not a direct measurement of internal ventilation.</p>
+              </div>
+            </article>
+          </div>
+          <p class="disclaimer"><strong>Internal temperature model:</strong> Each simulated reading responds to its previous value, the internal setpoint, outdoor temperature, and airflow. The airflow effect is illustrative, not a measurement of internal ventilation or a calibrated prediction. Moving the setpoint also sets the current reading immediately.</p>
+          <p class="disclaimer"><strong>A note on hive health:</strong> These simulated conditions provide environmental context only. Temperature and airflow do not measure Varroa mite populations or demonstrate mite elimination. Thresholds are adjustable demonstration settings, not treatment recommendations.</p>
+        </section>
+
+        <section class="lower-section hardware-section" id="hardware" data-page>
+          <div class="section-heading"><div><h2>Hardware setup</h2><p>Components used in the physical prototype.</p></div><span class="offline-badge">NO HARDWARE REQUIRED</span></div>
+          <div class="card hardware-card"><div class="hardware-intro"><span class="hardware-icon"><svg><use href="#i-chip"/></svg></span><div><h3>Prototype components</h3><p>This demo runs independently with simulated data. The sensor source can be replaced with MSP430 readings in a future integration.</p></div></div><div class="hardware-list"><div><span>01</span><strong>MSP430 LaunchPad</strong><small>Main microcontroller</small></div><div><span>02</span><strong>BME280</strong><small>Temperature & humidity sensor</small></div><div><span>03</span><strong>Anemometer</strong><small>Airflow measurement</small></div><div><span>04</span><strong>Voltage divider</strong><small>Reduces 0–5 V to a safe MSP430 input</small></div><div><span>05</span><strong>Power system</strong><small>USB-C power bank, 12 V trigger & 12 V-to-5 V converter</small></div></div></div>
+        </section>
+        <footer class="page-footer"><span>HiveSense monitoring simulation</span><span>All readings are simulated</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
